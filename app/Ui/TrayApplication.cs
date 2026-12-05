@@ -201,7 +201,7 @@ public class TrayApplication : ApplicationContext
 
         // The power-mode key on models that send it over the Acer gaming collection instead of a
         // firmware event (the AN16S-61 does; measured). NitroSense applies the same key itself, so
-        // this only steps the mode when it is not running.
+        // this steps the mode when the OEM app is absent or its services are stopped.
         _nitroHook.ModeKeyPressed += OnHidModeKeyPressed;
 
         // The physical Mode key, on the models whose firmware raises an event for it and applies
@@ -1467,7 +1467,7 @@ public class TrayApplication : ApplicationContext
     ///
     /// The firmware sends the press and its release (values 4 and 5); a press that arrives within
     /// 400 ms of the last is the same one, which also merges the two transports on a model that
-    /// raises both. The HID path checks for NitroSense before calling this, because NitroSense
+    /// raises both. The HID path checks whether OEM handling may be active before calling this, because NitroSense
     /// applies the key itself and the mode must not move twice.
     /// </summary>
     private void OnModeKeyPressed()
@@ -1491,14 +1491,23 @@ public class TrayApplication : ApplicationContext
     /// <summary>
     /// The raw-HID Mode key. NitroSense applies the same key on this generation, and the report
     /// arrives whether or not it is running, so stepping here too would move the mode twice for one
-    /// press. Only act when the OEM app is not there to do it.
+    /// press. Only defer when the OEM app is present and its services are active or unknown.
     /// </summary>
     private void OnHidModeKeyPressed(object? sender, EventArgs e)
     {
+        // A Sense process alone does not establish that OEM hotkey handling is active.
+        // On the AN16S-61 the key remains visible to Raw Input with Acer services stopped,
+        // but the OEM application cannot apply the mode in that configuration.
         if (IsOemSenseRunning())
         {
-            Logger.Info("Mode key: NitroSense is running; leaving the step to it.");
-            return;
+            var state = AcerServiceManager.GetState();
+            if (state.Error != null || state.Services.Count == 0 || state.RunningCount > 0)
+            {
+                Logger.Info("Mode key: Sense process detected and OEM services are active or their state is unknown; leaving the step to OEM.");
+                return;
+            }
+
+            Logger.Info("Mode key: Sense process detected, but all detected Acer services are stopped; handling in Nitrous.");
         }
 
         OnModeKeyPressed();
