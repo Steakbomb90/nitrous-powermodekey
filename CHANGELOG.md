@@ -3,6 +3,12 @@
 All notable changes to Nitrous are documented here. The GitHub release for a version is
 published from the matching section of this file.
 
+## 0.25.2-test.1 - 2026-12-21
+
+### Added
+
+- Experimental, opt-in DirectX FPS, frame time, average FPS and 1%/0.1% low FPS metrics in the hardware overlay. Uses Windows ETW in-process; no RTSS or external service. Existing metrics and configuration defaults are unchanged. Hardware validation pending.
+
 ## 0.25.1 - 2026-12-20
 
 ### Fixed
