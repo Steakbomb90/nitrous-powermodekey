@@ -3,6 +3,14 @@
 All notable changes to Nitrous are documented here. The GitHub release for a version is
 published from the matching section of this file.
 
+## 0.25.2-fps.1 - 2026-12-21
+
+### Added
+
+- Opt-in DirectX FPS, frame time, average FPS and 1%/0.1% low FPS metrics in the hardware overlay. Uses Windows ETW in-process; no RTSS or external service. Existing metrics and configuration defaults are unchanged. User-validated on Acer Nitro AN16S-61; other hardware and graphics APIs remain unverified.
+- Fixed missing FPS options on the Desktop dashboard. Added regression tests for the complete metric list in both dashboards.
+- Ignore both Nitrous processes and Windows shell components when measuring FPS. Separate 500 ms frame refresh from hardware telemetry; flush ETW every 500 ms for active targets and use a 500 ms live FPS window with startup warm-up.
+
 ## 0.25.1 - 2026-12-20
 
 ### Fixed

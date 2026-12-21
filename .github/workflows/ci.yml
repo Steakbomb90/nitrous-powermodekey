@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - master
+      - build/fps-overlay-final
   pull_request:
   workflow_dispatch:
 
@@ -34,19 +35,14 @@ jobs:
       - name: Test
         run: dotnet test tests/Nitrous.Tests/Nitrous.Tests.csproj -c Release --no-restore
 
-      - name: Validate single-file publish
+      - name: Publish FPS fork executable
         shell: pwsh
-        run: |
-          dotnet publish app/Nitrous.csproj `
-            -c Release `
-            -r win-x64 `
-            --self-contained false `
-            -p:PublishSingleFile=true `
-            -p:IncludeNativeLibrariesForSelfExtract=true `
-            -p:DebugType=none `
-            -p:DebugSymbols=false `
-            -o dist
+        run: ./publish.ps1
 
-          if (-not (Test-Path "dist/Nitrous.exe")) {
-            throw "Publish did not produce dist/Nitrous.exe"
-          }
+      - name: Upload FPS fork executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nitrous-0.25.2-fps.1-FPS
+          path: bin/0.25.2/Nitrous-0.25.2-fps.1.exe
+          if-no-files-found: error
+          retention-days: 90
