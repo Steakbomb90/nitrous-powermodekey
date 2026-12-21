@@ -42,7 +42,7 @@ jobs:
       - name: Upload FPS test executable
         uses: actions/upload-artifact@v4
         with:
-          name: Nitrous-0.25.2-test.2-FPS
-          path: bin/0.25.2/Nitrous-0.25.2-test.2.exe
+          name: Nitrous-0.25.2-test.3-FPS
+          path: bin/0.25.2/Nitrous-0.25.2-test.3.exe
           if-no-files-found: error
           retention-days: 30
